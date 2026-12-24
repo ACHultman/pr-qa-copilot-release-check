@@ -29,7 +29,7 @@ jobs:
           echo "The site did not start" >&2
           exit 1
 
-      - uses: ACHultman/pr-qa-copilot@v0
+      - uses: ACHultman/pr-qa-copilot@379914047da9b66f0ba99a28cbe85757c4053b4f # release/v0.6.0 candidate
         with:
           github_token: ${{ github.token }}
           paths: |
