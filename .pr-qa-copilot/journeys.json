@@ -1,0 +1,13 @@
+{
+  "journeys": [
+    {
+      "name": "Home page to pricing",
+      "startPath": "/",
+      "steps": [
+        { "action": "click", "selector": "a[href='/pricing']" },
+        { "action": "expectText", "selector": "main", "value": "Nothing is for sale" },
+        { "action": "expectUrl", "value": "/pricing" }
+      ]
+    }
+  ]
+}

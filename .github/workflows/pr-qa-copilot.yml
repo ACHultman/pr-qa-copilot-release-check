@@ -1,0 +1,38 @@
+name: PR QA Copilot
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  deployments: read
+  pull-requests: write
+  actions: write # artifact upload
+
+jobs:
+  pr-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Not in the README example. This repository has no hosting, so the
+      # "preview" is site/ served on the runner. preview-deployment.yml records
+      # it as a GitHub Deployment for the Action to discover.
+      - name: Serve the site on the runner
+        run: |
+          node serve.js &
+          for attempt in $(seq 1 20); do
+            curl --silent --fail http://127.0.0.1:4173/ > /dev/null && exit 0
+            sleep 0.5
+          done
+          echo "The site did not start" >&2
+          exit 1
+
+      - uses: ACHultman/pr-qa-copilot@v0
+        with:
+          github_token: ${{ github.token }}
+          paths: |
+            /
+            /pricing
+          journey_file: .pr-qa-copilot/journeys.json

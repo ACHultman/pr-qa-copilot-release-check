@@ -1,0 +1,37 @@
+name: Preview deployment (stand-in)
+
+# Stands in for a hosting provider's GitHub integration. It records a GitHub
+# Deployment for the pull request's head commit with a successful status and an
+# environment URL, which is what PR QA Copilot looks for. The URL is the server
+# that pr-qa-copilot.yml starts on its own runner.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record a successful preview deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          id="$(gh api "repos/${GITHUB_REPOSITORY}/deployments" \
+            -f ref="${HEAD_SHA}" \
+            -f environment=preview \
+            -F auto_merge=false \
+            -F transient_environment=true \
+            -F production_environment=false \
+            -f 'required_contexts[]' \
+            -f description='Static site served on the QA runner' \
+            --jq .id)"
+          gh api "repos/${GITHUB_REPOSITORY}/deployments/${id}/statuses" \
+            -f state=success \
+            -f environment_url=http://127.0.0.1:4173 \
+            --jq .state
